@@ -1,0 +1,11 @@
+node_modules
+.next
+.git
+data
+*.db
+*.db-wal
+*.db-shm
+test-results
+playwright-report
+.env
+.env.local

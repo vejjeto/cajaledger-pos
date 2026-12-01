@@ -1,20 +1,20 @@
 services:
-  postgres:
-    image: postgres:17-alpine
+  app:
+    build: .
     restart: unless-stopped
-    environment:
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
-      POSTGRES_DB: cajaledger
     ports:
-      - "${PG_PORT:-5439}:5432"
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres"]
-      interval: 5s
-      timeout: 5s
-      retries: 10
+      - "3009:3009"
+    environment:
+      - NODE_ENV=production
+      - DATABASE_URL=file:/app/data/cajaledger.db
+
     volumes:
-      - pgdata:/var/lib/postgresql/data
+      - app_data:/app/data
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3009/api/health >/dev/null 2>&1 || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
 
 volumes:
-  pgdata:
+  app_data:
