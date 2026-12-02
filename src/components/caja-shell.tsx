@@ -24,11 +24,33 @@ import {
   Wifi,
   WifiOff,
 } from "lucide-react";
+import dynamic from "next/dynamic";
 import * as React from "react";
-import { FinanceTab } from "./finance-tab";
-import { InventoryTab } from "./inventory-tab";
-import { OfflineDrawer } from "./offline-drawer";
 import { PosTab } from "./pos-tab";
+
+const TabSkeleton = () => (
+  <div className="space-y-4 py-2">
+    <div className="grid gap-3 sm:grid-cols-3">
+      <div className="shimmer-block h-24 rounded-xl" />
+      <div className="shimmer-block h-24 rounded-xl" />
+      <div className="shimmer-block h-24 rounded-xl" />
+    </div>
+    <div className="shimmer-block h-72 rounded-xl" />
+  </div>
+);
+
+const FinanceTab = dynamic(
+  () => import("./finance-tab").then((m) => m.FinanceTab),
+  { ssr: false, loading: () => <TabSkeleton /> },
+);
+const InventoryTab = dynamic(
+  () => import("./inventory-tab").then((m) => m.InventoryTab),
+  { loading: () => <TabSkeleton /> },
+);
+const OfflineDrawer = dynamic(
+  () => import("./offline-drawer").then((m) => m.OfflineDrawer),
+  { ssr: false },
+);
 
 export function CajaShell() {
   const queryClient = useQueryClient();

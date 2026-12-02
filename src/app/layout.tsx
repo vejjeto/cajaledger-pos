@@ -3,9 +3,24 @@ import "./globals.css";
 import { Providers } from "@/components/providers";
 
 export const metadata: Metadata = {
-  title: "CajaLedger — ACID POS, Inventario & Libro Contable Offline-First",
+  title: "CajaLedger POS — Punto de Venta ACID & Libro Contable Offline-First",
   description:
-    "Punto de venta ACID en centavos enteros, control atómico de inventario, cola offline Dexie.js con resolución de conflictos y reportes PDF/CSV.",
+    "Punto de venta ACID en centavos enteros, control atómico de inventario, cola offline Dexie.js con resolución de conflictos y recibos PDF/CSV.",
+  openGraph: {
+    title:
+      "CajaLedger POS — Punto de Venta ACID & Libro Contable Offline-First",
+    description:
+      "Punto de venta ACID en centavos enteros, control atómico de inventario, cola offline Dexie.js con resolución de conflictos y recibos PDF/CSV.",
+    type: "website",
+    locale: "es_ES",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title:
+      "CajaLedger POS — Punto de Venta ACID & Libro Contable Offline-First",
+    description:
+      "Punto de venta ACID en centavos enteros, control atómico de inventario, cola offline Dexie.js con resolución de conflictos y recibos PDF/CSV.",
+  },
 };
 
 const ZERO_FOUC_SCRIPT = `

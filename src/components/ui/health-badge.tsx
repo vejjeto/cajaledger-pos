@@ -37,7 +37,7 @@ export function HealthBadge({
 
   const dotClass =
     status === "ok"
-      ? "bg-emerald-500"
+      ? "bg-emerald-500 status-live-dot text-emerald-500"
       : status === "error"
         ? "bg-rose-500"
         : "bg-amber-400 animate-pulse";

@@ -1,7 +1,16 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  poweredByHeader: false,
+  output: "standalone",
   experimental: {
     reactCompiler: true,
+    optimizePackageImports: [
+      "lucide-react",
+      "recharts",
+      "@tanstack/react-table",
+      "@radix-ui/react-dialog",
+      "@radix-ui/react-slot",
+    ],
   },
   serverExternalPackages: ["@react-pdf/renderer"],
   async headers() {
