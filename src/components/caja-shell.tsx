@@ -18,6 +18,7 @@ import {
   FileCode2,
   Moon,
   RefreshCw,
+  Shield,
   ShoppingBag,
   Sparkles,
   Sun,
@@ -71,6 +72,56 @@ export function CajaShell() {
   );
   const [drawerOpen, setDrawerOpen] = React.useState(false);
   const [syncing, setSyncing] = React.useState(false);
+  const [activeRole, setActiveRole] = React.useState<"admin" | "cashier">(
+    "admin",
+  );
+
+  React.useEffect(() => {
+    let active = true;
+    fetch("/api/auth/session")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { role?: "admin" | "cashier" } | null) => {
+        if (active && (data?.role === "admin" || data?.role === "cashier")) {
+          setActiveRole(data.role);
+        }
+      })
+      .catch(() => {
+        // Fallback to demo admin role
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const toggleRole = async () => {
+    const nextRole = activeRole === "admin" ? "cashier" : "admin";
+    try {
+      const res = await fetch("/api/auth/session", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ role: nextRole }),
+      });
+      if (!res.ok) throw new Error("No se pudo cambiar el rol");
+      setActiveRole(nextRole);
+      pushToast({
+        title:
+          nextRole === "admin"
+            ? "Rol Admin activo (HTTP-only)"
+            : "Rol Cajero activo (RBAC restringido)",
+        description:
+          nextRole === "admin"
+            ? "Permisos completos: ventas, /void y /restock."
+            : "Ventas habilitadas; /void y /restock devuelven 403 Forbidden.",
+        variant: nextRole === "admin" ? "success" : "info",
+      });
+    } catch (err) {
+      pushToast({
+        title: "Error de sesión RBAC",
+        ...(err instanceof Error ? { description: err.message } : {}),
+        variant: "error",
+      });
+    }
+  };
 
   const isEffectiveOffline = simulateOffline || !browserOnline;
 
@@ -243,6 +294,20 @@ export function CajaShell() {
               <Sparkles className="h-3.5 w-3.5 text-indigo-500" />
               {t.openDemo}
             </UiButton>
+
+            <button
+              type="button"
+              onClick={() => void toggleRole()}
+              title="Cambiar rol RBAC con cookie HTTP-only firmada HMAC"
+              className={`inline-flex h-8 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium transition ${
+                activeRole === "admin"
+                  ? "border-indigo-500/30 bg-indigo-500/10 text-indigo-600 hover:bg-indigo-500/15 dark:text-indigo-300"
+                  : "border-amber-500/30 bg-amber-500/10 text-amber-600 hover:bg-amber-500/15 dark:text-amber-300"
+              }`}
+            >
+              <Shield className="h-3.5 w-3.5" />
+              <span>{activeRole === "admin" ? "Admin" : "Cajero"}</span>
+            </button>
 
             <button
               type="button"

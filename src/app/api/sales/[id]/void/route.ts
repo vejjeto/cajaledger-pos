@@ -1,4 +1,5 @@
 import { VoidSaleSchema } from "@/contracts/schemas";
+import { authorizeRole } from "@/core/auth";
 import { SaleServiceError, voidSale } from "@/core/sales-service";
 import { getSeededDbContext } from "@/db/ensure-ready";
 import { getRequestLogger } from "@/lib/logger";
@@ -12,6 +13,17 @@ export async function POST(
 ) {
   const { id } = await context.params;
   const { requestId, log } = getRequestLogger(request);
+  const auth = authorizeRole(request, "admin");
+  if (!auth.ok) {
+    return problemResponse({
+      status: auth.status,
+      title: auth.title,
+      detail: auth.detail,
+      code: auth.code,
+      requestId,
+      instance: `/api/sales/${id}/void`,
+    });
+  }
   try {
     const raw: unknown = await request.json();
     const parsed = VoidSaleSchema.safeParse(raw);
