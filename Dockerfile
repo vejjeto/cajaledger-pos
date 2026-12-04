@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-FROM node:22-alpine AS base
+FROM node:25-alpine AS base
 RUN apk add --no-cache tini && corepack enable && corepack prepare pnpm@10 --activate
 WORKDIR /app
 
@@ -12,7 +12,7 @@ COPY . .
 ENV NEXT_TELEMETRY_DISABLED=1
 RUN SKIP_ENV_VALIDATION=true pnpm build
 
-FROM node:22-alpine AS runner
+FROM node:25-alpine AS runner
 RUN apk add --no-cache tini
 ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
