@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: cajaledger-pos
+    runtime: docker
+    plan: starter
+    healthCheckPath: /api/health
+    disk:
+      name: cajaledger-pos-data
+      mountPath: /app/data
+      sizeGB: 1
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: "3009"
+      - key: DATABASE_URL
+        value: "file:/app/data/cajaledger.db"
