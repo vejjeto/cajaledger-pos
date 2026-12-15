@@ -49,6 +49,14 @@ function getSigningSecret(): string {
   if (configured && configured.length >= 16) {
     return configured;
   }
+  if (
+    process.env.NODE_ENV === "production" &&
+    process.env.AUTH_REQUIRE_SESSION === "true"
+  ) {
+    throw new Error(
+      "SESSION_SECRET (>= 16 chars) is required when NODE_ENV=production and AUTH_REQUIRE_SESSION=true",
+    );
+  }
   return "cajaledger-local-dev-session-signing-key";
 }
 

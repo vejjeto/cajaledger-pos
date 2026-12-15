@@ -15,3 +15,5 @@ services:
         value: "3009"
       - key: DATABASE_URL
         value: "file:/app/data/cajaledger.db"
+      - key: SESSION_SECRET
+        generateValue: true

@@ -2,6 +2,8 @@
 
 [![CI](https://github.com/vejjeto/cajaledger-pos/actions/workflows/ci.yml/badge.svg)](.github/workflows/ci.yml)
 
+![Vista previa de CajaLedger POS en modo oscuro](./docs/preview.png)
+
 **POS transaccional ACID en centavos enteros, control atómico de inventario, libro contable inmutable (append-only con contra-asientos) y cola offline-first con Dexie.js.**
 
 ## Qué hace este proyecto
@@ -10,6 +12,13 @@
 
 - Demo interactiva: [`/demo`](http://localhost:3009/demo) (15 productos + 14 días de historial contable)
 - Documentación OpenAPI 3.1: [`/api/docs`](http://localhost:3009/api/docs)
+- Observabilidad y Salud: `/api/health` (liveness), `/api/ready` (readiness BD) y `/api/metrics` (Prometheus)
+
+## Autenticación HTTP-only, RBAC y Observabilidad
+
+- **Sesiones firmadas (`src/core/auth.ts` + `/api/auth/session`):** cookie `HttpOnly; SameSite=Lax` firmada con HMAC-SHA256 (`timingSafeEqual`) y switch de rol `Admin` / `Cajero` en el header para evaluar permisos en 1 clic.
+- **Autorización RBAC en servidor:** `POST /api/sales/[id]/void` y `POST /api/products/[id]/restock` exigen rol `admin` (responden `403` RFC 7807 para `cashier` y `401` ante cookies alteradas/expiradas). Con `NODE_ENV=production` y `AUTH_REQUIRE_SESSION=true`, exige `SESSION_SECRET` (mín. 16 caracteres) *fail-fast*.
+- **Telemetría:** `src/instrumentation.ts` (hook OpenTelemetry), `/api/ready` y `/api/metrics` (formato Prometheus con contadores y gauges reales de BD y proceso).
 
 ## Arquitectura
 

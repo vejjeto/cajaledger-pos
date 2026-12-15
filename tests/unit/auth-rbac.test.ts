@@ -11,7 +11,7 @@ import {
   createSignedSessionToken,
   verifySignedSessionToken,
 } from "@/core/auth";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 describe("CajaLedger — Signed HTTP-only Sessions & Server-Side RBAC", () => {
   it("signs, verifies, and rejects tampered or expired HMAC-SHA256 tokens", () => {
@@ -122,5 +122,16 @@ describe("CajaLedger — Signed HTTP-only Sessions & Server-Side RBAC", () => {
       "admin",
     );
     expect(adminAuth.ok).toBe(true);
+  });
+
+  it("fails fast in strict production mode when SESSION_SECRET is missing", () => {
+    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("AUTH_REQUIRE_SESSION", "true");
+    vi.stubEnv("SESSION_SECRET", "");
+    try {
+      expect(() => createSignedSessionToken("admin")).toThrow(/SESSION_SECRET/);
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 });
